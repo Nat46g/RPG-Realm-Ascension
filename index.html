@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!-- PWA Meta Tags -->
+    <meta name="application-name" content="RPG Battle Natt">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Battle Natt">
+    <meta name="description" content="RPG épico de ascensão real - Uma Guerra Entre Dimensões">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-config" content="icons/browserconfig.xml">
+    <meta name="msapplication-TileColor" content="#F2B604">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="theme-color" content="#F2B604">
+
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#F2B604">
+    <meta name="msapplication-TileColor" content="#F2B604">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG REALM ASCENSION - Uma Guerra Entre Dimensões</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+
+    <style>
+        /* ESTILOS PARA O SISTEMA DE DIÁLOGOS */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .dialog-box {
+            background: linear-gradient(135deg, #2c1a0a 0%, #1a0f07 100%);
+            border: 3px solid #F2B604;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+            display: flex;
+            gap: 15px;
+            animation: slideUp 0.3s ease-out;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .dialog-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #F2B604;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .dialog-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dialog-speaker {
+            color: #F2B604;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-family: 'MedievalSharp', cursive;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .dialog-text {
+            color: #e0e0e0;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .typing-effect {
+            border-right: 2px solid #F2B604;
+            animation: blink 0.7s infinite;
+        }
+
+        .dialog-continue {
+            align-self: flex-end;
+            background: #F2B604;
+            color: #1a0f07;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'MedievalSharp', cursive;
+            transition: all 0.3s ease;
+        }
+
+        .dialog-continue:hover {
+            background: #e6ac03;
+            transform: translateY(-2px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            50% {
+                border-color: #F2B604;
+            }
+
+            51%,
+            100% {
+                border-color: transparent;
+            }
+        }
+
+        /* Botões de NPC adicionais */
+        .npc-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .npc-btn {
+            background: linear-gradient(135deg, #4a3420 0%, #2c1a0a 100%);
+            color: #F2B604;
+            border: 2px solid #F2B604;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'MedievalSharp', cursive;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .npc-btn:hover {
+            background: #F2B604;
+            color: #1a0f07;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Overlay de Diálogo -->
+    <div id="dialog-overlay" class="dialog-overlay" style="display: none;"></div>
+
+    <!-- Tela de Boas-Vindas -->
+    <div id="welcome-screen" class="screen active">
+        <div class="container">
+            <div class="logo-container">
+                <img src="icons\icon-167.png" alt="Battle Natt Logo" class="logo">
+            </div>
+
+            <div class="title">
+                <h1>REALM ASCENSION</h1>
+                <h2>A ascensão ao trono</h2>
+            </div>
+
+            <div class="story-text">
+                <p>No reino de Eldoria, uma antiga profecia sussurra sobre o surgimento de um herói destinado a
+                    enfrentar as forças das trevas que ameaçam consumir todas as dimensões, espalhando caos e escuridão
+                    sem fim.</p>
+                <p>Como o escolhido, você deve reunir aliados valorosos, explorar territórios misteriosos e coletar
+                    artefatos lendários, cada um guardado por inimigos formidáveis, em uma jornada épica que atravessa
+                    mundos desconhecidos e reinos esquecidos pelo tempo.</p>
+                <p>O crepitar da guerra se aproxima, e a batalha final está prestes a começar. O destino de Eldoria
+                    repousa em suas mãos. Será você o herói que a profecia prometeu?</p>
+            </div>
+
+            <div class="story-image" style="background-image: url('https://wallpaperaccess.com/full/1886598.jpg');">
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="enter-game">Entrar no Jogo</button>
+                <button class="btn" id="load-game">Carregar Jogo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Menu -->
+    <div id="menu-screen" class="screen">
+        <div class="container">
+            <div class="logo-container">
+                <img src="icons\icon-167.png" alt="Battle Natt Logo" class="logo">
+            </div>
+
+            <div class="title">
+                <h1>REALM ASCENSION</h1>
+                <h2>Uma Guerra Entre Dimensões</h2>
+            </div>
+
+            <div class="story-text">
+                <p>Em um mundo dividido por civilizações lendárias, uma ameaça ancestral desperta do esquecimento. As
+                    barreiras entre dimensões começaram a se desfazer, e realidades se chocam, espalhando caos,
+                    destruição e sombras sobre cada reino.</p>
+                <p>Apenas um guerreiro, forjado nas artes ancestrais e dotado de coragem além do comum, pode restaurar o
+                    equilíbrio perdido. Sua jornada épica começa agora, e cada decisão poderá salvar ou condenar os
+                    mundos unidos pelo desastre.</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="start-btn">Iniciar Jogo</button>
+                <button class="btn" id="credits-btn">Créditos</button>
+                <button class="btn" id="exit-btn">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Créditos -->
+    <div id="credits-screen" class="screen">
+        <div class="container">
+            <div class="logo-container">
+                <img src="icons\icon-167.png" alt="Battle Natt Logo" class="logo">
+            </div>
+
+            <div class="title">
+                <h1>Créditos</h1>
+            </div>
+
+            <div class="credits">
+                <h2>RPG REALM ASCENSION</h2>
+                <p>Desenvolvido por: Natanael Lucas</p>
+                <p>Arte e Design: Natanael Lucas</p>
+                <p>História: A ascensão ao trono <br> Depois de tantas batalhas e sacrifícios, o herói alcançou o trono
+                    que parecia inalcançável. O povo, antes perdido na escuridão, agora enxerga nele não apenas um
+                    líder, mas a esperança viva de
+                    dias melhores. A coroa repousa em sua cabeça, não como prêmio de guerra, mas como símbolo de união.
+                    A história de sua ascensão não termina aqui: é apenas o início de um novo capítulo, onde o destino
+                    de todo o reino será escrito por suas mãos.</p>
+                <br>
+                <p>Uma produção da Natt Games Studio</p>
+            </div>
+            <div class="story-image" style="background-image: url('img/paisagen.jpg'); margin: 20px 0;">
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="back-from-credits">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Criação de Personagem -->
+    <div id="character-screen" class="screen">
+        <div class="container">
+            <div class="logo-container">
+                <img src="icons\icon-167.png" alt="Battle Natt Logo" class="logo">
+            </div>
+
+            <div class="title">
+                <h1>Criação de Personagem</h1>
+            </div>
+
+            <div class="form-group">
+                <label for="player-name">Digite seu nome:</label>
+                <input type="text" id="player-name" placeholder="Seu nome">
+            </div>
+
+            <div class="form-group">
+                <label>Escolha seu clã:</label>
+                <div class="radio-group" id="clan-group">
+                    <div class="radio-option" data-clan="Templários" data-gender="male">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/76/91/a2/7691a2199e8479a7df11b62ba8abaab6.jpg')">
+                        </div>
+                        <input type="radio" id="clan1" name="clan" value="Templários">
+                        <label for="clan1" class="character-info">Cavaleiro </label>
+                    </div>
+                    <div class="radio-option" data-clan="Templários" data-gender="female">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/27/2b/2e/272b2e4d537db61777fc3bbb33f02e44.jpg')">
+                        </div>
+                        <input type="radio" id="clan2" name="clan" value="Templários">
+                        <label for="clan2" class="character-info">Arqueiro </label>
+                    </div>
+                    <div class="radio-option" data-clan="Esparta" data-gender="male">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/d7/f7/9a/d7f79a14357ebefe54c46a0c2692d954.jpg')">
+                        </div>
+                        <input type="radio" id="clan3" name="clan" value="Esparta">
+                        <label for="clan3" class="character-info">Mago </label>
+                    </div>
+                    <div class="radio-option" data-clan="Esparta" data-gender="female">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/f7/0d/c0/f70dc038ea6aa188539aabb550250060.jpg')">
+                        </div>
+                        <input type="radio" id="clan4" name="clan" value="Esparta">
+                        <label for="clan4" class="character-info">Lutador Marcial </label>
+                    </div>
+                    <div class="radio-option" data-clan="Viking" data-gender="male">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/34/23/a8/3423a8e0a841461a14b10ba745d0676a.jpg')">
+                        </div>
+                        <input type="radio" id="clan5" name="clan" value="Viking">
+                        <label for="clan5" class="character-info">Domador de Feras</label>
+                    </div>
+                    <div class="radio-option" data-clan="Viking" data-gender="female">
+                        <div class="avatar-preview"
+                            style="background-image: url('https://i.pinimg.com/736x/17/74/3e/17743e15d343e91de2d7f5af805b8d4c.jpg')">
+                        </div>
+                        <input type="radio" id="clan6" name="clan" value="Viking">
+                        <label for="clan6" class="character-info">Assasino</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="confirm-character">Confirmar</button>
+                <button class="btn" id="back-from-character">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Jogo Principal -->
+    <div id="game-screen" class="screen">
+        <div class="container">
+            <div class="city-indicator" id="city-indicator">
+                Cidade: Aldeia Inicial
+            </div>
+            <div class="city-description" id="city-description">
+                Uma pequena aldeia pacífica, onde sua jornada começa.
+            </div>
+
+            <div class="game-info">
+                <div id="player-info">
+                    <span id="player-name-display">Nome: </span> |<br>
+                    <span id="player-clan-display">Clã: </span> |<br>
+                    <span id="player-level-display">Nível: 1</span><br>
+                </div>
+                <div id="game-stats">
+                    <span id="gold-display">Ouro: 0</span> |<br>
+                    <span id="battles-won">Batalhas Vencidas: 0</span> |<br>
+                    <span id="player-rank">Patente: Recruta</span><br>
+                </div>
+            </div>
+
+            <!-- Container combinado de Missão e Mensagens -->
+            <div class="mission-message-container">
+                <div class="mission-info">
+                    <div class="mission-title">Missão Atual: <span id="current-mission">Vença 2 batalhas</span></div>
+                    <div class="mission-progress">
+                        <div class="mission-bar" id="mission-progress-bar"></div>
+                    </div>
+                    <div id="mission-progress-text">Progresso: 0/2</div>
+                </div>
+
+                <div class="message-box" id="message-box">
+                    <div class="narrator-dialogue">
+                        <div class="narrator-avatar"
+                            style="background-image: url('https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg')">
+                        </div>
+                        <div class="narrator-text" id="narrator-text">
+                            Prepare-se para a batalha! Escolha sua ação.
+                        </div>
+                    </div>
+                    <div class="battle-log" id="battle-log">
+                        <!-- Log de batalha será adicionado aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVA ÁREA DE BATALHA IMERSIVA -->
+            <div class="battle-scene-container">
+                <!-- Sistema de turnos visual -->
+                <div class="turn-indicator" id="turn-indicator">
+                    <div class="turn-text">SEU TURNO</div>
+                    <div class="turn-timer">
+                        <div class="timer-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Cenário com camadas para efeito de profundidade -->
+                <div class="battle-background-layers">
+                    <div class="bg-layer parallax-bg" id="bg-layer-1"></div>
+                    <div class="bg-layer parallax-bg" id="bg-layer-2"></div>
+                    <div class="bg-layer parallax-bg" id="bg-layer-3"></div>
+                </div>
+
+                <!-- Efeitos atmosféricos -->
+                <div class="atmospheric-effects">
+                    <div class="particles" id="particles-1"></div>
+                    <div class="particles" id="particles-2"></div>
+                    <div class="light-rays"></div>
+                </div>
+
+                <!-- Personagens com posicionamento mais dinâmico -->
+                <div class="battle-characters-container">
+                    <!-- Jogador com mais detalhes visuais -->
+                    <div class="character-player">
+                        <div class="character-platform player-platform">
+                            <div class="platform-glow"></div>
+                        </div>
+                        <div class="character-avatar-container">
+                            <div class="character-frame player-frame">
+                                <div class="character-name player-name" id="player-name-battle"></div>
+                                <div class="avatar player-avatar" id="player-avatar">
+                                    <div class="health-glow" id="player-health-glow"></div>
+                                    <div class="special-effect" id="player-effect"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Barra de ação do jogador -->
+                        <div class="action-indicator player-action">
+                            <div class="action-charge" id="player-action-charge"></div>
+                        </div>
+
+                        <div class="character-stats-container">
+                            <!-- Estatísticas mantidas, mas com melhor apresentação -->
+                            <div class="stat-bar">
+                                <div class="stat-label">
+                                    <span class="stat-icon">❤️</span> Vida
+                                </div>
+                                <div class="character-health-bar">
+                                    <div class="character-health-fill" id="player-health-indicator">
+                                        <div class="character-health-text" id="player-health-text">100/100</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-bar">
+                                <div class="stat-label">
+                                    <span class="stat-icon">🛡️</span> Proteção
+                                </div>
+                                <div class="character-protection-bar">
+                                    <div class="character-protection-fill" id="player-protection-indicator">
+                                        <div class="character-protection-text" id="player-protection-text">0/100</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-bar">
+                                <div class="stat-label">
+                                    <span class="stat-icon">⭐</span> Progresso
+                                </div>
+                                <div class="character-exp-bar">
+                                    <div class="character-exp-fill" id="player-exp-indicator">
+                                        <div class="character-exp-text" id="player-exp-text">0/3</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="character-stats" id="player-stats">
+                                <div class="stat-line">
+                                    <span class="stat-value">⚔️ ATQ: 10</span>
+                                    <span class="stat-value">🛡️ DEF: 5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Área central com mais elementos visuais -->
+                    <div class="battle-center">
+                        <div class="battle-field">
+                            <div class="battle-effects-area">
+                                <div class="impact-zone" id="impact-zone"></div>
+                            </div>
+                            <div class="vs-container">
+                                <div class="vs-ornament">
+                                    <div class="vs">VS</div>
+                                    <div class="ornament-left"></div>
+                                    <div class="ornament-right"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inimigo com elementos similares ao jogador -->
+                    <div class="character-enemy">
+                        <div class="character-platform enemy-platform">
+                            <div class="platform-glow"></div>
+                        </div>
+                        <div class="character-avatar-container">
+                            <div class="character-frame enemy-frame">
+                                <div class="character-name enemy-name" id="enemy-name">Inimigo</div>
+                                <div class="avatar enemy-avatar" id="enemy-avatar">
+                                    <div class="health-glow" id="enemy-health-glow"></div>
+                                    <div class="special-effect" id="enemy-effect"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Indicador de ação do inimigo -->
+                        <div class="action-indicator enemy-action">
+                            <div class="action-charge" id="enemy-action-charge"></div>
+                        </div>
+
+                        <div class="character-stats-container">
+                            <div class="stat-bar">
+                                <div class="stat-label">
+                                    <span class="stat-icon">❤️</span> Vida
+                                </div>
+                                <div class="character-health-bar">
+                                    <div class="character-health-fill" id="enemy-health-indicator">
+                                        <div class="character-health-text" id="enemy-health-text">50/50</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-bar">
+                                <div class="stat-label">
+                                    <span class="stat-icon">🛡️</span> Proteção
+                                </div>
+                                <div class="character-protection-bar">
+                                    <div class="character-protection-fill" id="enemy-protection-indicator">
+                                        <div class="character-protection-text" id="enemy-protection-text">100/100</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="character-stats" id="enemy-stats">
+                                <div class="stat-line">
+                                    <span class="stat-value">⚔️ ATQ: 8</span>
+                                    <span class="stat-value">🛡️ DEF: 2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AÇÕES DE BATALHA -->
+            <div class="battle-actions-container">
+                <div class="actions-title">Ações de Batalha</div>
+                <div class="actions-grid">
+                    <button class="action-btn battle-action" id="attack-btn">
+                        <span class="action-icon">⚔️</span>
+                        <span class="action-text">Atacar</span>
+                    </button>
+                    <button class="action-btn battle-action special-btn" id="special-btn">
+                        <span class="action-icon">✨</span>
+                        <span class="action-text">Habilidade Especial</span>
+                    </button>
+                    <button class="action-btn battle-action" id="heal-btn">
+                        <span class="action-icon">❤️</span>
+                        <span class="action-text">Curar</span>
+                    </button>
+                    <button class="action-btn battle-action" id="shop-btn">
+                        <span class="action-icon">🏪</span>
+                        <span class="action-text">Loja</span>
+                    </button>
+                    <button class="action-btn battle-action" id="run-btn">
+                        <span class="action-icon">🏃</span>
+                        <span class="action-text">Fugir</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="save-game">Salvar Jogo</button>
+                <button class="btn" id="open-book-btn">Abrir Livro</button>
+                <button class="btn" id="quit-game">Sair do Jogo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Loja -->
+    <div id="shop-screen" class="screen">
+        <div class="container">
+            <div class="title">
+                <h1>Loja do Mercador</h1>
+            </div>
+
+            <div class="game-info">
+                <div id="shop-player-gold">Ouros: 0</div>
+            </div>
+
+            <div class="narrator-dialogue">
+                <div class="narrator-avatar"
+                    style="background-image: url('https://i.pinimg.com/1200x/f6/63/86/f663862bf71237e1c423f84353c39486.jpg')">
+                </div>
+                <div class="narrator-text" id="shop-dialogue">Bem-vindo à minha loja, aventureiro! Tenho itens preciosos
+                    que podem te ajudar em sua jornada. O que lhe interessa?</div>
+            </div>
+
+            <div class="shop-container">
+                <div class="shop-item" data-item="potion" data-price="10">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/8f/e4/0c/8fe40c268150340d85be0b6877e11846.jpg')">
+                    </div>
+                    <div class="shop-item-name">Poção de Cura</div>
+                    <div class="shop-item-description">Restaura 30 pontos de vida</div>
+                    <div class="shop-item-price">Preço: 10 ouros</div>
+                </div>
+                <div class="shop-item" data-item="superPotion" data-price="20">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/d0/22/c4/d022c49adcb4419f425ab27dd1d030ed.jpg')">
+                    </div>
+                    <div class="shop-item-name">Poção Super</div>
+                    <div class="shop-item-description">Restaura 60 pontos de vida</div>
+                    <div class="shop-item-price">Preço: 20 ouros</div>
+                </div>
+                <div class="shop-item" data-item="shield" data-price="50">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/98/65/5d/98655d167772ff09860a617a105c7512.jpg')">
+                    </div>
+                    <div class="shop-item-name">Escudo </div>
+                    <div class="shop-item-description">Aumenta proteção em 20%</div>
+                    <div class="shop-item-price">Preço: 50 ouros</div>
+                </div>
+                <div class="shop-item" data-item="armor" data-price="100">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/3b/14/3f/3b143ffc287de7fad5019f459225e9f7.jpg')">
+                    </div>
+                    <div class="shop-item-name">Armadura de Couro</div>
+                    <div class="shop-item-description">Aumenta proteção em 30%</div>
+                    <div class="shop-item-price">Preço: 100 ouros</div>
+                </div>
+                <div class="shop-item" data-item="strengthPotion" data-price="30">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/c9/a1/d0/c9a1d08e8fed1194c8189e6286ee6859.jpg')">
+                    </div>
+                    <div class="shop-item-name">espada</div>
+                    <div class="shop-item-description">Aumenta proteção em 15%</div>
+                    <div class="shop-item-price">Preço: 30 ouros</div>
+                </div>
+                <div class="shop-item" data-item="elixir" data-price="80">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/b0/d3/14/b0d314038a4d0272dddb21b8f258031b.jpg')">
+                    </div>
+                    <div class="shop-item-name">Elixir de Vida</div>
+                    <div class="shop-item-description">Restaura toda a vida</div>
+                    <div class="shop-item-price">Preço: 80 ouros</div>
+                </div>
+                <div class="shop-item" data-item="magicScroll" data-price="150">
+                    <div class="shop-item-image"
+                        style="background-image: url('https://i.pinimg.com/736x/04/28/12/042812c6967744a986677a80f8c145e1.jpg')">
+                    </div>
+                    <div class="shop-item-name">Grimorio Mágico</div>
+                    <div class="shop-item-description">Aumenta proteção em 25%</div>
+                    <div class="shop-item-price">Preço: 150 ouros</div>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="back-from-shop">Voltar à Batalha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Inventário -->
+    <div id="inventory-screen" class="screen">
+        <div class="container">
+            <div class="title">
+                <h1>Inventário</h1>
+            </div>
+
+            <div class="equipment-container">
+                <div class="equipment-slot">
+                    <h3>Arma Equipada</h3>
+                    <div id="weapon-slot">Nenhuma</div>
+                </div>
+                <div class="equipment-slot">
+                    <h3>Armadura Equipada</h3>
+                    <div id="armor-slot">Nenhuma</div>
+                </div>
+            </div>
+
+            <h2>Itens Disponíveis</h2>
+            <div class="inventory" id="inventory-items">
+                <!-- Itens serão adicionados dinamicamente -->
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="back-from-inventory">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Game Over (Derrota) -->
+    <div id="gameover-screen" class="screen">
+        <div class="container">
+            <div class="title">
+                <h1>Game Over</h1>
+            </div>
+
+            <div class="story-text">
+                <p>Sua jornada chegou ao fim. As forças das trevas prevaleceram...</p>
+                <p>Mas a esperança nunca morre completamente. Um novo herói pode surgir para continuar a luta.</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="restart-btn">Reiniciar Jogo</button>
+                <button class="btn" id="menu-from-gameover">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Game Over (Fugir) -->
+    <div id="flee-gameover-screen" class="screen">
+        <div class="container">
+            <div class="title">
+                <h1>Fuga Covarde</h1>
+            </div>
+
+            <div class="story-text">
+                <p>Você escolheu fugir da batalha, abandonando seu dever como guerreiro.</p>
+                <p>A covardia não é uma virtude em Eldoria, e sua deserção terá consequências.</p>
+                <p>O povo perderá a confiança em você, e as forças das trevas se fortalecerão em sua ausência.</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="restart-from-flee">Tentar Novamente</button>
+                <button class="btn" id="menu-from-flee">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Vitória -->
+    <div id="victory-screen" class="screen">
+        <div class="container">
+            <div class="title">
+                <h1>Vitória!</h1>
+            </div>
+
+            <div class="story-image" style="background-image: url('img/vitoria.jpg')">
+            </div>
+
+            <div class="story-text">
+                <p>Parabéns, herói! Você venceu a batalha e garantiu a segurança de Eldoria por mais um dia.</p>
+                <p>Sua coragem e habilidades foram fundamentais para essa vitória. Continue sua jornada para se tornar
+                    uma lenda!</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="continue-btn">Continuar</button>
+                <button class="btn" id="menu-from-victory">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container do Livro -->
+    <div class="book-container" id="book-container">
+        <div class="book">
+            <div class="book-title" id="book-title">O Livro de Eldoria</div>
+            <div class="book-content" id="book-content">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="book-actions">
+                <button class="btn btn-close-book" id="close-book">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="coronation-container" id="coronation-container">
+        <img src="https://i.pinimg.com/736x/53/dd/05/53dd05da2a2cca59f8a48ff653ef7326.jpg" alt="Coroação"
+            class="coronation-image">
+        <div class="coronation-text">Parabéns! Você se tornou o novo governante de Eldoria!</div>
+        <button class="btn" id="close-coronation" style="margin-top: 20px;">Continuar</button>
+    </div>
+
+    <div class="save-notification" id="save-notification" style="display: none;">
+        Jogo salvo com sucesso!
+    </div>
+
+    <script>
+        // =============================================
+        // ELEMENTOS DO DOM
+        // =============================================
+        const screens = document.querySelectorAll('.screen');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const menuScreen = document.getElementById('menu-screen');
+        const creditsScreen = document.getElementById('credits-screen');
+        const characterScreen = document.getElementById('character-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const shopScreen = document.getElementById('shop-screen');
+        const inventoryScreen = document.getElementById('inventory-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const fleeGameoverScreen = document.getElementById('flee-gameover-screen');
+        const victoryScreen = document.getElementById('victory-screen');
+        const coronationContainer = document.getElementById('coronation-container');
+        const bookContainer = document.getElementById('book-container');
+        const closeBookBtn = document.getElementById('close-book');
+        const openBookBtn = document.getElementById('open-book-btn');
+
+        // Botões
+        const enterGameBtn = document.getElementById('enter-game');
+        const loadGameBtn = document.getElementById('load-game');
+        const startBtn = document.getElementById('start-btn');
+        const creditsBtn = document.getElementById('credits-btn');
+        const exitBtn = document.getElementById('exit-btn');
+        const backFromCreditsBtn = document.getElementById('back-from-credits');
+        const confirmCharacterBtn = document.getElementById('confirm-character');
+        const backFromCharacterBtn = document.getElementById('back-from-character');
+        const attackBtn = document.getElementById('attack-btn');
+        const specialBtn = document.getElementById('special-btn');
+        const healBtn = document.getElementById('heal-btn');
+        const shopBtn = document.getElementById('shop-btn');
+        const runBtn = document.getElementById('run-btn');
+        const saveGameBtn = document.getElementById('save-game');
+        const quitGameBtn = document.getElementById('quit-game');
+        const backFromShopBtn = document.getElementById('back-from-shop');
+        const backFromInventoryBtn = document.getElementById('back-from-inventory');
+        const restartBtn = document.getElementById('restart-btn');
+        const menuFromGameoverBtn = document.getElementById('menu-from-gameover');
+        const restartFromFleeBtn = document.getElementById('restart-from-flee');
+        const menuFromFleeBtn = document.getElementById('menu-from-flee');
+        const continueBtn = document.getElementById('continue-btn');
+        const menuFromVictoryBtn = document.getElementById('menu-from-victory');
+        const closeCoronationBtn = document.getElementById('close-coronation');
+
+        // Elementos de jogo
+        const playerNameInput = document.getElementById('player-name');
+        const clanOptions = document.querySelectorAll('.radio-option');
+        const playerNameDisplay = document.getElementById('player-name-display');
+        const playerClanDisplay = document.getElementById('player-clan-display');
+        const playerLevelDisplay = document.getElementById('player-level-display');
+        const goldDisplay = document.getElementById('gold-display');
+        const battlesWonDisplay = document.getElementById('battles-won');
+        const playerRankDisplay = document.getElementById('player-rank');
+        const playerNameBattle = document.getElementById('player-name-battle');
+        const playerAvatar = document.getElementById('player-avatar');
+        const playerStats = document.getElementById('player-stats');
+        const playerHealthIndicator = document.getElementById('player-health-indicator');
+        const playerHealthText = document.getElementById('player-health-text');
+        const playerExpIndicator = document.getElementById('player-exp-indicator');
+        const playerExpText = document.getElementById('player-exp-text');
+        const playerProtectionIndicator = document.getElementById('player-protection-indicator');
+        const playerProtectionText = document.getElementById('player-protection-text');
+        const enemyName = document.getElementById('enemy-name');
+        const enemyAvatar = document.getElementById('enemy-avatar');
+        const enemyStats = document.getElementById('enemy-stats');
+        const enemyHealthIndicator = document.getElementById('enemy-health-indicator');
+        const enemyHealthText = document.getElementById('enemy-health-text');
+        const enemyProtectionIndicator = document.getElementById('enemy-protection-indicator');
+        const enemyProtectionText = document.getElementById('enemy-protection-text');
+        const messageBox = document.getElementById('message-box');
+        const battleLog = document.getElementById('battle-log');
+        const narratorText = document.getElementById('narrator-text');
+        const inventoryItems = document.getElementById('inventory-items');
+        const weaponSlot = document.getElementById('weapon-slot');
+        const armorSlot = document.getElementById('armor-slot');
+        const currentMission = document.getElementById('current-mission');
+        const missionProgressBar = document.getElementById('mission-progress-bar');
+        const missionProgressText = document.getElementById('mission-progress-text');
+        const saveNotification = document.getElementById('save-notification');
+        const shopPlayerGold = document.getElementById('shop-player-gold');
+        const shopDialogue = document.getElementById('shop-dialogue');
+
+        // =============================================
+        // ESTADO DO JOGO - ATUALIZADO PARA VITÓRIAS
+        // =============================================
+        let gameState = {
+            player: {
+                name: '',
+                clan: '',
+                gender: '',
+                level: 1,
+                victories: 0,
+                victoriesNeeded: 3,
+                health: 100,
+                maxHealth: 100,
+                attack: 10,
+                defense: 5,
+                protection: 0,
+                maxProtection: 100,
+                gold: 0,
+                battlesWon: 0,
+                rank: 'Recruta',
+                rankProgress: 0
+            },
+            enemy: null,
+            inventory: [],
+            equipped: {
+                weapon: null,
+                armor: null
+            },
+            missions: {
+                current: {
+                    type: 'battles',
+                    target: 2,
+                    progress: 0,
+                    description: 'Vença 2 batalhas'
+                },
+                completed: 0
+            },
+            battleLog: [],
+            lastCity: '',
+            isPlayerTurn: true
+        };
+
+        // Sistema de patentes baseado em VITÓRIAS
+        const ranks = [
+            { name: 'Recruta', victoriesRequired: 0 },
+            { name: 'Soldado', victoriesRequired: 5 },
+            { name: 'Cabo', victoriesRequired: 10 },
+            { name: 'Sargento', victoriesRequired: 15 },
+            { name: 'Tenente', victoriesRequired: 20 },
+            { name: 'Capitão', victoriesRequired: 25 },
+            { name: 'Major', victoriesRequired: 30 },
+            { name: 'Coronel', victoriesRequired: 35 },
+            { name: 'General', victoriesRequired: 40 },
+            { name: 'Marechal', victoriesRequired: 50 },
+            { name: 'Imperador', victoriesRequired: 60 },
+        ];
+
+        // Inimigos do jogo organizados por dificuldade
+        const enemiesByDifficulty = {
+            easy: [
+                { name: 'Goblin', health: 30, maxHealth: 30, attack: 8, defense: 2, gold: 5, protection: 50, maxProtection: 50, image: "https://i.pinimg.com/736x/bc/71/ef/bc71efd49012125b8ebd6285ac2ae134.jpg" },
+                { name: 'Orc Fraco', health: 40, maxHealth: 40, attack: 10, defense: 3, gold: 8, protection: 60, maxProtection: 60, image: 'https://i.pinimg.com/736x/db/f5/30/dbf530c00a9aaeb3e43fced33f6f5c61.jpg' },
+                { name: 'Lobo Gigante', health: 25, maxHealth: 25, attack: 6, defense: 1, gold: 3, protection: 30, maxProtection: 30, image: 'https://i.pinimg.com/736x/35/fd/44/35fd44ca7c5348ed1c6b31a60ae41088.jpg' },
+                { name: 'Aranha Venenosa', health: 35, maxHealth: 35, attack: 9, defense: 2, gold: 6, protection: 40, maxProtection: 40, image: 'https://i.pinimg.com/736x/93/e3/16/93e3165587d0c9f9f52c6095c6fabf95.jpg' }
+            ],
+            medium: [
+                { name: 'Orc', health: 50, maxHealth: 50, attack: 12, defense: 4, gold: 10, protection: 80, maxProtection: 80, image: 'https://i.pinimg.com/736x/30/9a/7d/309a7dc3b130b5bf2a1148566e79fa51.jpg' },
+                { name: 'Troll Pequeno', health: 60, maxHealth: 60, attack: 14, defense: 5, gold: 12, protection: 100, maxProtection: 100, image: 'https://i.pinimg.com/736x/33/bc/7c/33bc7c1946a616c77fa30a51a5eafc84.jpg' },
+                { name: 'Goblin Guerreiro', health: 45, maxHealth: 45, attack: 11, defense: 3, gold: 9, protection: 70, maxProtection: 70, image: 'https://i.pinimg.com/736x/c2/dd/5b/c2dd5b69752083e666c5860901eb16e8.jpg' },
+                { name: 'Esqueleto Armado', health: 55, maxHealth: 55, attack: 13, defense: 4, gold: 11, protection: 90, maxProtection: 90, image: 'https://i.pinimg.com/1200x/98/fa/e7/98fae768ae6937b28b3e0495dda935f2.jpg' }
+            ],
+            hard: [
+                { name: 'Troll', health: 70, maxHealth: 70, attack: 15, defense: 6, gold: 15, protection: 120, maxProtection: 120, image: 'https://i.pinimg.com/1200x/33/40/20/3340207c41c015c96317b2f10e56e926.jpg' },
+                { name: 'Gladiador', health: 80, maxHealth: 80, attack: 16, defense: 7, gold: 18, protection: 150, maxProtection: 150, image: 'https://i.pinimg.com/736x/b0/a2/44/b0a24414af3611ef84d9b6e41f8ead37.jpg' },
+                { name: 'Cavaleiro das Trevas', health: 75, maxHealth: 75, attack: 18, defense: 8, gold: 20, protection: 140, maxProtection: 140, image: 'https://i.pinimg.com/736x/58/a7/f9/58a7f9385f6bd3bdc06485fd24d94ab3.jpg' },
+                { name: 'Minotauro', health: 85, maxHealth: 85, attack: 17, defense: 7, gold: 19, protection: 160, maxProtection: 160, image: 'https://i.pinimg.com/1200x/28/9f/95/289f95291316e25fe84388433c82e742.jpg' }
+            ],
+            expert: [
+                { name: 'Dragão', health: 100, maxHealth: 100, attack: 25, defense: 20, gold: 25, protection: 200, maxProtection: 200, image: 'https://i.pinimg.com/1200x/e8/59/fa/e859fa421f36464329c780f4afa53c9f.jpg' },
+                { name: 'Lich', health: 200, maxHealth: 200, attack: 35, defense: 30, gold: 35, protection: 300, maxProtection: 300, image: 'https://i.pinimg.com/1200x/27/cc/d6/27ccd6272fadf0517ccd69036de73970.jpg' },
+                { name: 'Dragão Ancião', health: 300, maxHealth: 300, attack: 30, defense: 25, gold: 40, protection: 400, maxProtection: 400, image: 'https://i.pinimg.com/1200x/ef/d5/eb/efd5eb1227bb009c79d1fde54432a216.jpg' },
+                { name: 'Demônio do Abismo', health: 350, maxHealth: 350, attack: 35, defense: 28, gold: 45, protection: 500, maxProtection: 500, image: 'https://i.pinimg.com/1200x/69/8b/05/698b05adbb2659485d49bf410f00a414.jpg' }
+            ]
+        };
+
+        // Itens do jogo
+        const items = {
+            potion: { name: 'Poção de Cura', type: 'consumable', effect: 'heal', value: 30, description: 'Restaura 30 de HP', price: 10 },
+            superPotion: { name: 'Poção Super', type: 'consumable', effect: 'heal', value: 60, description: 'Restaura 60 de HP', price: 20 },
+            shield: { name: 'Escudo de Madeira', type: 'equipment', slot: 'armor', protection: 20, description: 'Aumenta proteção em 20%', price: 50 },
+            armor: { name: 'Armadura de Couro', type: 'equipment', slot: 'armor', protection: 30, description: 'Aumenta proteção em 30%', price: 100 },
+            strengthPotion: { name: 'Poção de Força', type: 'equipment', slot: 'weapon', protection: 15, description: 'Aumenta proteção em 15%', price: 30 },
+            magicScroll: { name: 'Pergaminho Mágico', type: 'equipment', slot: 'weapon', protection: 25, description: 'Aumenta proteção em 25%', price: 150 },
+            elixir: { name: 'Elixir de Vida', type: 'consumable', effect: 'fullheal', value: 100, description: 'Restaura toda a vida', price: 80 }
+        };
+
+        // Missões disponíveis
+        const missions = [
+            { type: 'battles', target: 2, description: 'Vença 2 batalhas', reward: { gold: 15, items: ['potion'] } },
+            { type: 'battles', target: 4, description: 'Vença 4 batalhas', reward: { gold: 20, items: ['superPotion', 'shield'] } },
+            { type: 'battles', target: 6, description: 'Vença 6 batalhas', reward: { gold: 40, items: ['strengthPotion', 'armor'] } },
+            { type: 'battles', target: 8, description: 'Vença 8 batalhas', reward: { gold: 60, items: ['magicScroll'] } },
+            { type: 'battles', target: 10, description: 'Vença 10 batalhas', reward: { gold: 100, items: ['magicScroll'] } },
+            { type: 'battles', target: 15, description: 'Vença 15 batalhas', reward: { gold: 150, items: ['magicScroll'] } },
+            { type: 'battles', target: 20, description: 'Vença 20 batalhas', reward: { gold: 200, items: ['magicScroll'] } }
+        ];
+
+        // Sistema de cidades baseado no nível
+        const cities = [
+            {
+                name: "NOCTALIS",
+                levelRange: "1-3",
+                description: "Uma floresta eternamente envolta in crepúsculo, onde a luz do sol pleno raramente toca o solo.",
+                image: "https://i.pinimg.com/736x/7f/6d/92/7f6d92f0a0b36a204228cebba1424ae2.jpg"
+            },
+            {
+                name: "THE SHADOW",
+                levelRange: "4-6",
+                description: "Não é um reino no sentido tradicional, mas uma rede de agentes, assassinos e espiões.",
+                image: "https://i.pinimg.com/736x/78/f6/d2/78f6d232f08eb38f922f646eb97f73d3.jpg"
+            },
+            {
+                name: "VALDRATH",
+                levelRange: "7-9",
+                description: "Uma terra de florestas ancestrais e colinas verdejantes.",
+                image: "https://i.pinimg.com/736x/a6/66/58/a66658936c0a134bb2c8b58b95545e59.jpg"
+            },
+            {
+                name: "Fortaleza dos Ancestrais",
+                levelRange: "10-12",
+                description: "Uma antiga fortaleza construída em montanhas inóspitas.",
+                image: "https://i.pinimg.com/1200x/e5/fd/b1/e5fdb1171224d2f34f36f4b745e6ef92.jpg"
+            },
+            {
+                name: "Metrópole das Sombras",
+                levelRange: "13-15",
+                description: "Uma cidade misteriosa onde as dimensões se encontram.",
+                image: "https://i.pinimg.com/736x/84/29/8d/84298d9b7cac8600bc401d1c89cc90cc.jpg"
+            },
+            {
+                name: "LUMINARA",
+                levelRange: "16-18",
+                description: "Um reino de picos montanhosos brilhantes e palácios esculpidos na própria rocha clara.",
+                image: "https://i.pinimg.com/736x/25/45/60/254560d962cbc0562a357c69f8f315b0.jpg"
+            },
+            {
+                name: "COURT OF THE BLOOD",
+                levelRange: "19-20",
+                description: "O coração político de Eldoria.",
+                image: "https://i.pinimg.com/1200x/7f/a5/8d/7fa58d79cb2dd782f4ec84b84567d8d6.jpg"
+            }
+        ];
+
+        // =============================================
+        // SISTEMA DE EFEITOS VISUAIS PARA BATALHA
+        // =============================================
+
+        // Sistema de efeitos visuais durante a batalha
+        function createAttackEffect(fromPlayer) {
+            const battleField = document.querySelector('.battle-effects-area');
+            const attackTrail = document.createElement('div');
+            attackTrail.className = 'attack-trail';
+
+            if (fromPlayer) {
+                attackTrail.style.left = '30%';
+                attackTrail.style.animationName = 'attackTrailRight';
+            } else {
+                attackTrail.style.left = '70%';
+                attackTrail.style.animationName = 'attackTrailLeft';
+            }
+
+            battleField.appendChild(attackTrail);
+
+            setTimeout(() => {
+                if (attackTrail.parentNode) {
+                    attackTrail.remove();
+                }
+            }, 500);
+        }
+
+        // Criar efeito de impacto
+        function createImpactEffect(x, y) {
+            const battleField = document.querySelector('.battle-effects-area');
+            const impact = document.createElement('div');
+            impact.className = 'impact-effect';
+            impact.style.left = x + '%';
+            impact.style.top = y + '%';
+
+            battleField.appendChild(impact);
+
+            setTimeout(() => {
+                if (impact.parentNode) {
+                    impact.remove();
+                }
+            }, 800);
+        }
+
+        // Criar efeito de cura
+        function createHealEffect(character) {
+            const avatar = document.getElementById(`${character}-avatar`);
+            const healEffect = document.createElement('div');
+            healEffect.className = 'heal-effect';
+
+            const rect = avatar.getBoundingClientRect();
+            const containerRect = document.querySelector('.battle-scene-container').getBoundingClientRect();
+
+            const x = ((rect.left + rect.width / 2) - containerRect.left) / containerRect.width * 100;
+            const y = ((rect.top + rect.height / 2) - containerRect.top) / containerRect.height * 100;
+
+            healEffect.style.left = x + '%';
+            healEffect.style.top = y + '%';
+
+            document.querySelector('.battle-effects-area').appendChild(healEffect);
+
+            setTimeout(() => {
+                if (healEffect.parentNode) {
+                    healEffect.remove();
+                }
+            }, 1000);
+        }
+
+        // Sistema de brilho na saúde
+        function updateHealthGlow(character, healthPercent) {
+            const glow = document.getElementById(`${character}-health-glow`);
+            if (!glow) return;
+
+            if (healthPercent < 30) {
+                glow.style.opacity = '0.7';
+                glow.style.animation = 'pulseDanger 1s infinite';
+            } else if (healthPercent < 60) {
+                glow.style.opacity = '0.4';
+                glow.style.animation = 'pulseWarning 2s infinite';
+            } else {
+                glow.style.opacity = '0';
+                glow.style.animation = 'none';
+            }
+        }
+
+        // Sistema de indicador de turno
+        function updateTurnIndicator(isPlayerTurn) {
+            const turnIndicator = document.getElementById('turn-indicator');
+            const turnText = turnIndicator.querySelector('.turn-text');
+            const timerFill = turnIndicator.querySelector('.timer-fill');
+
+            if (isPlayerTurn) {
+                turnText.textContent = 'SEU TURNO';
+                turnText.style.color = '#FFD700';
+                timerFill.style.animation = 'timerCountdown 5s linear';
+                gameState.isPlayerTurn = true;
+            } else {
+                turnText.textContent = 'TURNO DO INIMIGO';
+                turnText.style.color = '#FF6B6B';
+                timerFill.style.animation = 'none';
+                timerFill.style.width = '100%';
+                gameState.isPlayerTurn = false;
+            }
+        }
+
+        // Sistema de carregamento de ação
+        function startActionCharge(isPlayer) {
+            const chargeBar = document.getElementById(`${isPlayer ? 'player' : 'enemy'}-action-charge`);
+            chargeBar.style.width = '0%';
+
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    chargeBar.style.width = '100%';
+                } else {
+                    width++;
+                    chargeBar.style.width = width + '%';
+                }
+            }, 50);
+        }
+
+        // Atualizar fundo da batalha baseado na cidade
+        function updateBattleBackground() {
+            const currentCity = getCurrentCity();
+            const bgLayer1 = document.getElementById('bg-layer-1');
+
+            if (bgLayer1 && currentCity.image) {
+                bgLayer1.style.backgroundImage = `url('${currentCity.image}')`;
+            } else {
+                bgLayer1.style.backgroundImage = "url('img/cidades')";
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE DIÁLOGOS
+        // =============================================
+
+        const dialogSystem = {
+            currentDialog: null,
+            currentLine: 0,
+            isDialogActive: false,
+
+            dialogs: {
+                introduction: [
+                    { speaker: "Mensageiro Real", text: "Nobre guerreiro, Eldoria precisa de você! As dimensões estão se colidindo e apenas um herói pode restaurar o equilíbrio.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "Mensageiro Real", text: "Os portais entre mundos se abrem, criaturas das trevas emergem das fendas dimensionais. O Conselho dos Sábios o escolheu.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "{playerName}", text: "Por que eu? O que há de especial em mim? Sou apenas um(a) guerreiro(a) comum.", avatar: "player" },
+                    { speaker: "Mensageiro Real", text: "A profecia fala sobre alguém com sua marca ancestral. Vejo em seus olhos a centelha dos fundadores de Eldoria!", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "{playerName}", text: "Então não tenho escolha. Aceito esse destino. O que preciso fazer primeiro?", avatar: "player" },
+                    { speaker: "Mensageiro Real", text: "Prove seu valor nas batalhas iniciais. Derrote alguns inimigos e ganhe experiência. Encontrarei você novamente em breve.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" }
+                ],
+                firstBattle: [
+                    { speaker: "Mensageiro Real", text: "Esta é sua primeira batalha, herói! Mostre sua coragem e prove seu valor.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "{playerName}", text: "Não vou decepcioná-los. Minha espada está pronta para a batalha!", avatar: "player" }
+                ],
+                firstVictory: [
+                    { speaker: "Mensageiro Real", text: "Sua primeira vitória! O caminho da grandeza começa com um único passo corajoso.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "{playerName}", text: "Esta é apenas a primeira de muitas! Estou pronto para os desafios que virão.", avatar: "player" }
+                ],
+                levelUp: [
+                    { speaker: "Voz Ancestral", text: "Sua determinação em batalha é admirável! Cada vitória fortalece seu espírito.", avatar: "https://i.pinimg.com/736x/ee/30/dd/ee30ddc534d6a413ed6b7d803665a4e9.jpg" },
+                    { speaker: "{playerName}", text: "Sinto-me mais forte a cada inimigo derrotado. Minhas habilidades estão evoluindo!", avatar: "player" }
+                ]
+            },
+
+            startDialog(dialogKey, customData = {}) {
+                if (!this.dialogs[dialogKey]) return;
+
+                this.currentDialog = this.personalizeDialog(this.dialogs[dialogKey], customData);
+                this.currentLine = 0;
+                this.isDialogActive = true;
+                this.showNextLine();
+            },
+
+            personalizeDialog(dialog, customData) {
+                return dialog.map(line => ({
+                    ...line,
+                    speaker: line.speaker === "player" ? (customData.playerName || gameState.player.name) : line.speaker,
+                    text: this.replacePlaceholders(line.text, customData),
+                    avatar: line.avatar === "player" ? "player" : (line.avatar === "enemy" ? customData.enemyImage : line.avatar)
+                }));
+            },
+
+            replacePlaceholders(text, customData) {
+                return text
+                    .replace(/{playerName}/g, customData.playerName || gameState.player.name)
+                    .replace(/{enemyName}/g, customData.enemyName || "Inimigo")
+                    .replace(/{cityName}/g, customData.cityName || "Cidade")
+                    .replace(/{level}/g, customData.level || gameState.player.level);
+            },
+
+            showNextLine() {
+                if (!this.isDialogActive || this.currentLine >= this.currentDialog.length) {
+                    this.endDialog();
+                    return;
+                }
+
+                const line = this.currentDialog[this.currentLine];
+                this.displayDialogLine(line);
+                this.currentLine++;
+            },
+
+            displayDialogLine(line) {
+                let dialogOverlay = document.getElementById('dialog-overlay');
+                if (!dialogOverlay) {
+                    dialogOverlay = document.createElement('div');
+                    dialogOverlay.id = 'dialog-overlay';
+                    dialogOverlay.className = 'dialog-overlay';
+                    document.body.appendChild(dialogOverlay);
+                }
+
+                const avatarSrc = line.avatar === 'player' ?
+                    getPlayerAvatar() : line.avatar;
+
+                dialogOverlay.innerHTML = `
+        <div class="dialog-box">
+            <div class="dialog-avatar" style="background-image: url('${avatarSrc}')"></div>
+            <div class="dialog-content">
+                <div class="dialog-speaker">${line.speaker}</div>
+                <div class="dialog-text"></div>
+                <button class="btn dialog-continue" style="display: none;">Continuar →</button>
+            </div>
+        </div>
+    `;
+
+                dialogOverlay.style.display = 'flex';
+
+                const textElement = dialogOverlay.querySelector('.dialog-text');
+                const continueBtn = dialogOverlay.querySelector('.dialog-continue');
+
+                textElement.classList.add('typing-effect');
+                this.typeText(textElement, line.text);
+
+                // ⚡ TEMPO ACELERADO - Mudei de 50ms para 20ms por caractere e de 1000ms para 500ms de delay extra
+                setTimeout(() => {
+                    continueBtn.style.display = 'block';
+                    continueBtn.classList.add('fade-in');
+                }, line.text.length * 20 + 500); // ← AQUI ESTÁ A MUDANÇA
+
+                continueBtn.addEventListener('click', () => {
+                    this.showNextLine();
+                });
+
+                const enterHandler = (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && continueBtn.style.display === 'block') {
+                        e.preventDefault();
+                        document.removeEventListener('keydown', enterHandler);
+                        this.showNextLine();
+                    }
+                };
+                document.addEventListener('keydown', enterHandler);
+            },
+
+            typeText(element, text) {
+                element.textContent = '';
+                element.style.whiteSpace = 'normal';
+                element.style.wordWrap = 'break-word';
+
+                const words = text.split(' ');
+                let i = 0;
+                const speed = 80;
+
+                function typeWriter() {
+                    if (i < words.length) {
+                        element.textContent += (i === 0 ? '' : ' ') + words[i];
+                        i++;
+                        element.scrollTop = element.scrollHeight;
+                        setTimeout(typeWriter, speed);
+                    } else {
+                        element.classList.remove('typing-effect');
+                    }
+                }
+                typeWriter();
+            },
+
+            endDialog() {
+                this.isDialogActive = false;
+                const dialogOverlay = document.getElementById('dialog-overlay');
+                if (dialogOverlay) {
+                    dialogOverlay.style.display = 'none';
+                }
+
+                if (this.onDialogEnd) {
+                    this.onDialogEnd();
+                    this.onDialogEnd = null;
+                }
+            },
+
+            onDialogEnd: null
+        };
+
+        // =============================================
+        // SISTEMA DE FILA PARA DIÁLOGOS EM BATALHA
+        // =============================================
+
+        const battleDialogueQueue = {
+            messages: [],
+            isProcessing: false,
+
+            addMessage(message, isPlayer = false) {
+                this.messages.push({ message, isPlayer });
+                if (!this.isProcessing) {
+                    this.processQueue();
+                }
+            },
+
+            processQueue() {
+                if (this.messages.length === 0) {
+                    this.isProcessing = false;
+                    return;
+                }
+
+                this.isProcessing = true;
+                const { message, isPlayer } = this.messages.shift();
+
+                this.showDialogue(message, isPlayer);
+            },
+
+            showDialogue(message, isPlayer) {
+                const dialogue = {
+                    speaker: isPlayer ? gameState.player.name : gameState.enemy.name,
+                    text: message,
+                    avatar: isPlayer ? 'player' : gameState.enemy.image
+                };
+
+                const dialogueElement = document.createElement('div');
+                dialogueElement.className = `battle-dialogue ${isPlayer ? 'player-dialogue' : 'enemy-dialogue'}`;
+                dialogueElement.innerHTML = `
+            <div class="dialogue-bubble">
+                <strong>${dialogue.speaker}:</strong> ${dialogue.text}
+            </div>
+        `;
+
+                const battleArea = document.querySelector('.battle-scene-container');
+                battleArea.appendChild(dialogueElement);
+
+                setTimeout(() => {
+                    if (dialogueElement.parentNode) {
+                        dialogueElement.remove();
+                    }
+                    setTimeout(() => this.processQueue(), 500);
+                }, 3000);
+            }
+        };
+
+        // =============================================
+        // FUNÇÕES PRINCIPAIS DO JOGO - ATUALIZADAS
+        // =============================================
+
+        function getPlayerAvatar() {
+            if (!gameState.player) return "https://i.pinimg.com/736x/76/91/a2/7691a2199e8479a7df11b62ba8abaab6.jpg";
+
+            if (gameState.player.clan === 'Templários') {
+                return gameState.player.gender === 'male' ?
+                    "https://i.pinimg.com/736x/76/91/a2/7691a2199e8479a7df11b62ba8abaab6.jpg" :
+                    "https://i.pinimg.com/736x/27/2b/2e/272b2e4d537db61777fc3bbb33f02e44.jpg";
+            } else if (gameState.player.clan === 'Esparta') {
+                return gameState.player.gender === 'male' ?
+                    "https://i.pinimg.com/736x/d7/f7/9a/d7f79a14357ebefe54c46a0c2692d954.jpg" :
+                    "https://i.pinimg.com/736x/f7/0d/c0/f70dc038ea6aa188539aabb550250060.jpg";
+            } else {
+                return gameState.player.gender === 'male' ?
+                    "https://i.pinimg.com/736x/34/23/a8/3423a8e0a841461a14b10ba745d0676a.jpg" :
+                    "https://i.pinimg.com/736x/17/74/3e/17743e15d343e91de2d7f5af805b8d4c.jpg";
+            }
+        }
+
+        function showScreen(screen) {
+            screens.forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+
+        function addBattleMessage(message) {
+            const entry = document.createElement('div');
+            entry.className = 'battle-log-entry';
+            entry.textContent = message;
+            battleLog.appendChild(entry);
+            messageBox.scrollTop = messageBox.scrollHeight;
+        }
+
+        function resetMessageArea() {
+            battleLog.innerHTML = '';
+            narratorText.textContent = 'Prepare-se para a batalha! Escolha sua ação.';
+        }
+
+        function getDifficultyByRank() {
+            const playerRank = gameState.player.rank;
+            const rankIndex = ranks.findIndex(rank => rank.name === playerRank);
+
+            if (rankIndex <= 2) return 'easy';
+            if (rankIndex <= 4) return 'medium';
+            if (rankIndex <= 6) return 'hard';
+            return 'expert';
+        }
+
+        function generateEnemy() {
+            const difficulty = getDifficultyByRank();
+            const enemyList = enemiesByDifficulty[difficulty];
+            const enemyIndex = Math.floor(Math.random() * enemyList.length);
+            const enemyTemplate = enemyList[enemyIndex];
+
+            const enemy = {
+                ...enemyTemplate,
+                health: enemyTemplate.maxHealth,
+                maxHealth: enemyTemplate.maxHealth,
+                protection: enemyTemplate.maxProtection,
+                maxProtection: enemyTemplate.maxProtection
+            };
+
+            enemyAvatar.style.backgroundImage = `url('${enemyTemplate.image}')`;
+            return enemy;
+        }
+
+        function updatePlayerRank() {
+            const currentVictories = gameState.player.victories;
+            let newRank = 'Recruta';
+            let rankProgress = 0;
+
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (currentVictories >= ranks[i].victoriesRequired) {
+                    newRank = ranks[i].name;
+
+                    if (i < ranks.length - 1) {
+                        const currentRankVictories = ranks[i].victoriesRequired;
+                        const nextRankVictories = ranks[i + 1].victoriesRequired;
+                        rankProgress = ((currentVictories - currentRankVictories) / (nextRankVictories - currentRankVictories)) * 100;
+                    } else {
+                        rankProgress = 100;
+                    }
+                    break;
+                }
+            }
+
+            if (newRank !== gameState.player.rank) {
+                gameState.player.rank = newRank;
+                gameState.player.rankProgress = rankProgress;
+                addBattleMessage(`⭐ Promoção! Você alcançou a patente de ${newRank}!`);
+            } else {
+                gameState.player.rankProgress = rankProgress;
+            }
+        }
+
+        function getCurrentCity() {
+            const playerLevel = gameState.player.level;
+
+            if (playerLevel <= 3) return cities[0];
+            if (playerLevel <= 6) return cities[1];
+            if (playerLevel <= 9) return cities[2];
+            if (playerLevel <= 12) return cities[3];
+            if (playerLevel <= 15) return cities[4];
+            if (playerLevel <= 18) return cities[5];
+            return cities[6];
+        }
+
+        function updateCityDisplay() {
+            const currentCity = getCurrentCity();
+            const cityIndicator = document.getElementById('city-indicator');
+            const cityDescription = document.getElementById('city-description');
+
+            cityIndicator.textContent = `Cidade: ${currentCity.name} (Níveis ${currentCity.levelRange})`;
+            cityDescription.textContent = currentCity.description;
+
+            const lastCity = gameState.lastCity || '';
+            if (lastCity !== currentCity.name) {
+                if (lastCity !== '') {
+                    addBattleMessage(`Você chegou em ${currentCity.name}! ${currentCity.description}`);
+                }
+                gameState.lastCity = currentCity.name;
+            }
+        }
+
+        function getEnemyTaunt() {
+            const taunts = ["Você será uma refeição fácil!", "Outro tolo buscando a glória...", "Sua jornada termina aqui, mortal!"];
+            return taunts[Math.floor(Math.random() * taunts.length)];
+        }
+
+        function getPlayerResponse() {
+            const responses = ["Não subestime minhas habilidades!", "Sua arrogância será sua ruína!", "Lutarei com honra e coragem!"];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function addBattleDialogue(message, isPlayer = false) {
+            battleDialogueQueue.addMessage(message, isPlayer);
+        }
+
+        function getPlayerAttackQuote() {
+            const attacks = ["Pelo bem de Eldoria!", "Tome isso!", "Haaaaa!", "Sua maldade termina aqui!"];
+            return attacks[Math.floor(Math.random() * attacks.length)];
+        }
+
+        function getEnemyHitQuote() {
+            const hits = ["Arrgh! Isso doeu!", "Você pagará por isso!", "Não é suficiente para me derrotar!"];
+            return hits[Math.floor(Math.random() * hits.length)];
+        }
+
+        function getPlayerHealQuote() {
+            const heals = ["A luz me cura!", "Renovo minhas forças!", "A energia flui em mim novamente!"];
+            return heals[Math.floor(Math.random() * heals.length)];
+        }
+
+        // =============================================
+        // FUNÇÕES DE BATALHA ATUALIZADAS
+        // =============================================
+
+        // Ataque melhorado com efeitos visuais
+        function enhancedAttack() {
+            if (!gameState.isPlayerTurn) {
+                addBattleMessage('Aguarde seu turno para atacar!');
+                return;
+            }
+
+            if (!isEnemyAlive()) {
+                addBattleMessage('O inimigo já foi derrotado! Aguarde a próxima batalha.');
+                return;
+            }
+
+            if (!gameState.enemy) return;
+
+            // Efeito visual de ataque
+            createAttackEffect(true);
+            startActionCharge(true);
+            addBattleDialogue(getPlayerAttackQuote(), true);
+
+            let damage = Math.max(1, gameState.player.attack - gameState.enemy.defense);
+
+            if (gameState.enemy.protection > 0) {
+                const protectionDamage = Math.min(damage, gameState.enemy.protection);
+                gameState.enemy.protection -= protectionDamage;
+                damage -= protectionDamage;
+                addBattleMessage(`Você atacou o ${gameState.enemy.name} e causou ${protectionDamage} de dano à proteção!`);
+
+                if (damage > 0) {
+                    gameState.enemy.health -= damage;
+                    addBattleMessage(`A proteção foi quebrada! ${damage} de dano atingiu ${gameState.enemy.name}!`);
+                    addBattleDialogue(getEnemyHitQuote());
+                    createImpactEffect(70, 50);
+                }
+            } else {
+                gameState.enemy.health -= damage;
+                addBattleMessage(`Você atacou o ${gameState.enemy.name} e causou ${damage} de dano!`);
+                addBattleDialogue(getEnemyHitQuote());
+                createImpactEffect(70, 50);
+            }
+
+            playerAvatar.classList.add('attack-animation');
+            enemyAvatar.classList.add('damage-animation');
+            setTimeout(() => {
+                playerAvatar.classList.remove('attack-animation');
+                enemyAvatar.classList.remove('damage-animation');
+            }, 500);
+
+            if (gameState.enemy.health <= 0) {
+                gameState.enemy.health = 0;
+                endBattle(true);
+                return;
+            }
+
+            // Turno do inimigo
+            setTimeout(() => {
+                updateTurnIndicator(false);
+                enemyAttack();
+            }, 1500);
+
+            updateGameDisplay();
+        }
+
+        // Habilidade especial melhorada
+        function enhancedSpecial() {
+            if (!gameState.isPlayerTurn) {
+                addBattleMessage('Aguarde seu turno para usar habilidades!');
+                return;
+            }
+
+            if (!isEnemyAlive()) {
+                addBattleMessage('O inimigo já foi derrotado! Aguarde a próxima batalha.');
+                return;
+            }
+
+            if (!gameState.enemy) return;
+
+            let damage = Math.max(1, Math.floor((gameState.player.attack * 1.5) - gameState.enemy.defense));
+
+            if (gameState.enemy.protection > 0) {
+                const effectiveProtection = Math.floor(gameState.enemy.protection * 0.5);
+                const protectionDamage = Math.min(damage, effectiveProtection);
+                const healthDamage = damage - protectionDamage;
+
+                gameState.enemy.protection -= protectionDamage;
+                gameState.enemy.health -= healthDamage;
+                addBattleMessage(`Habilidade especial! Você causou ${protectionDamage} de dano à proteção e ${healthDamage} de dano direto a ${gameState.enemy.name}!`);
+            } else {
+                gameState.enemy.health -= damage;
+                addBattleMessage(`Você usou um ataque crítico no ${gameState.enemy.name} e causou ${damage} de dano!`);
+            }
+
+            // Efeitos visuais especiais
+            createAttackEffect(true);
+            createImpactEffect(70, 50);
+            enemyAvatar.classList.add('critical-hit');
+            setTimeout(() => enemyAvatar.classList.remove('critical-hit'), 800);
+
+            if (gameState.enemy.health <= 0) {
+                gameState.enemy.health = 0;
+                endBattle(true);
+                return;
+            }
+
+            // Turno do inimigo
+            setTimeout(() => {
+                updateTurnIndicator(false);
+                enemyAttack();
+            }, 1500);
+
+            updateGameDisplay();
+        }
+
+        // Cura melhorada com efeitos visuais
+        function enhancedHeal() {
+            if (!gameState.isPlayerTurn) {
+                addBattleMessage('Aguarde seu turno para curar!');
+                return;
+            }
+
+            if (!isEnemyAlive()) {
+                addBattleMessage('Não há necessidade de curar, o inimigo já foi derrotado!');
+                return;
+            }
+
+            const potionIndex = gameState.inventory.findIndex(item => item.name === 'Poção de Cura');
+            const superPotionIndex = gameState.inventory.findIndex(item => item.name === 'Poção Super');
+            const elixirIndex = gameState.inventory.findIndex(item => item.name === 'Elixir de Vida');
+
+            if (potionIndex === -1 && superPotionIndex === -1 && elixirIndex === -1) {
+                addBattleMessage('Você não tem poções de cura no inventário!');
+                return;
+            }
+
+            addBattleDialogue(getPlayerHealQuote(), true);
+            createHealEffect('player');
+
+            if (elixirIndex !== -1) {
+                useItem(elixirIndex);
+            } else if (superPotionIndex !== -1) {
+                useItem(superPotionIndex);
+            } else if (potionIndex !== -1) {
+                useItem(potionIndex);
+            }
+
+            // Turno do inimigo após cura
+            setTimeout(() => {
+                updateTurnIndicator(false);
+                enemyAttack();
+            }, 1500);
+        }
+
+        // Ataque do inimigo
+        function enemyAttack() {
+            if (!gameState.enemy || gameState.enemy.health <= 0) return;
+
+            addBattleMessage(`É a vez do ${gameState.enemy.name} atacar!`);
+            startActionCharge(false);
+
+            setTimeout(() => {
+                let enemyDamage = Math.max(1, gameState.enemy.attack - gameState.player.defense);
+
+                if (gameState.player.protection > 0) {
+                    const playerProtectionDamage = Math.min(enemyDamage, gameState.player.protection);
+                    gameState.player.protection -= playerProtectionDamage;
+                    enemyDamage -= playerProtectionDamage;
+                    addBattleMessage(`O ${gameState.enemy.name} atacou sua proteção e causou ${playerProtectionDamage} de dano!`);
+
+                    if (enemyDamage > 0) {
+                        gameState.player.health -= enemyDamage;
+                        addBattleMessage(`Sua proteção foi quebrada! ${enemyDamage} de dano atingiu você!`);
+                        createImpactEffect(30, 50);
+                    }
+                } else {
+                    gameState.player.health -= enemyDamage;
+                    addBattleMessage(`O ${gameState.enemy.name} atacou você e causou ${enemyDamage} de dano!`);
+                    createImpactEffect(30, 50);
+                }
+
+                enemyAvatar.classList.add('enemy-attack-animation');
+                playerAvatar.classList.add('damage-animation');
+                setTimeout(() => {
+                    enemyAvatar.classList.remove('enemy-attack-animation');
+                    playerAvatar.classList.remove('damage-animation');
+                }, 500);
+
+                if (gameState.player.health <= 0) {
+                    gameState.player.health = 0;
+                    addBattleMessage('Você foi derrotado...');
+                    updateGameDisplay();
+                    setTimeout(() => showScreen(gameoverScreen), 2000);
+                    return;
+                }
+
+                updateGameDisplay();
+                updateTurnIndicator(true);
+            }, 1000);
+        }
+
+        function isEnemyAlive() {
+            return gameState.enemy && gameState.enemy.health > 0;
+        }
+
+        function runAway() {
+            if (!gameState.isPlayerTurn) {
+                addBattleMessage('Você não pode fugir durante o turno do inimigo!');
+                return;
+            }
+
+            addBattleMessage('Você tentou fugir da batalha!');
+            setTimeout(() => showScreen(fleeGameoverScreen), 1500);
+        }
+
+        function endBattle(playerWon) {
+            if (playerWon) {
+                addBattleMessage(`Você derrotou o ${gameState.enemy.name}!`);
+
+                const goldReward = gameState.enemy.gold;
+                gameState.player.gold += goldReward;
+                gameState.player.battlesWon++;
+                gameState.player.victories++;
+
+                addBattleMessage(`Você ganhou ${goldReward} de ouro!`);
+                addBattleMessage(`Vitórias: ${gameState.player.victories}`);
+
+                updatePlayerRank();
+
+                if (gameState.player.victories >= gameState.player.victoriesNeeded) {
+                    levelUp();
+                }
+
+                gameState.missions.current.progress++;
+                if (gameState.missions.current.progress >= gameState.missions.current.target) {
+                    completeMission();
+                }
+
+                if (gameState.player.victories === 1) {
+                    dialogSystem.startDialog('firstVictory', { playerName: gameState.player.name });
+                }
+
+                setTimeout(() => enhancedStartBattle(), 4000);
+            }
+
+            updateGameDisplay();
+        }
+
+        function levelUp() {
+            const previousCity = getCurrentCity().name;
+
+            gameState.player.level++;
+            gameState.player.victoriesNeeded = Math.floor(gameState.player.victoriesNeeded * 1.5);
+            gameState.player.maxHealth += 20;
+            gameState.player.health = gameState.player.maxHealth;
+            gameState.player.attack += 3;
+            gameState.player.defense += 2;
+
+            addBattleMessage(`🎉 Parabéns! Você subiu para o nível ${gameState.player.level}!`);
+            addBattleMessage(`❤️ Vida máxima: +20 | ⚔️ Ataque: +3 | 🛡️ Defesa: +2`);
+            addBattleMessage(`Próximo nível em: ${gameState.player.victoriesNeeded - gameState.player.victories} vitórias`);
+
+            if (gameState.player.level % 3 === 0) {
+                dialogSystem.startDialog('levelUp', { level: gameState.player.level });
+            }
+
+            const newCity = getCurrentCity().name;
+            if (previousCity !== newCity) {
+                addBattleMessage(`🏰 Sua fama se espalhou! Você foi convocado para defender ${newCity}!`);
+            }
+
+            updatePlayerRank();
+        }
+
+        function completeMission() {
+            const mission = gameState.missions.current;
+            addBattleMessage(`Missão completada: ${mission.description}!`);
+
+            const reward = missions.find(m => m.description === mission.description)?.reward;
+            if (reward) {
+                gameState.player.gold += reward.gold;
+                addBattleMessage(`Você recebeu ${reward.gold} de ouro!`);
+
+                reward.items.forEach(itemKey => {
+                    const item = items[itemKey];
+                    gameState.inventory.push(item);
+                    addBattleMessage(`Você recebeu: ${item.name}!`);
+                });
+            }
+
+            gameState.missions.completed++;
+            const nextMission = missions[gameState.missions.completed] || missions[missions.length - 1];
+            gameState.missions.current = { ...nextMission, progress: 0 };
+
+            if (gameState.missions.completed >= missions.length) {
+                setTimeout(() => showScreen(victoryScreen), 3000);
+            }
+        }
+
+        // Iniciar batalha melhorada
+        function enhancedStartBattle() {
+            gameState.enemy = generateEnemy();
+            gameState.isPlayerTurn = true;
+            updateGameDisplay();
+            resetMessageArea();
+            updateTurnIndicator(true);
+            updateBattleBackground();
+
+            if (gameState.player.victories === 0 && gameState.player.battlesWon === 0) {
+                dialogSystem.dialogs.firstBattle = [
+                    { speaker: "Mensageiro Real", text: "Esta é sua primeira batalha, herói! Mostre sua coragem e prove seu valor.", avatar: "https://i.pinimg.com/736x/b5/21/d4/b521d486378a837f067d763419be9dd1.jpg" },
+                    { speaker: "{playerName}", text: "Não vou decepcioná-los. Minha espada está pronta para a batalha!", avatar: "player" }
+                ];
+                dialogSystem.startDialog('firstBattle', { playerName: gameState.player.name });
+            } else {
+                const battleDialog = [
+                    { speaker: gameState.enemy.name, text: getEnemyTaunt(), avatar: 'enemy' },
+                    { speaker: gameState.player.name, text: getPlayerResponse(), avatar: 'player' }
+                ];
+                dialogSystem.dialogs.battleStart = battleDialog;
+                dialogSystem.startDialog('battleStart', {
+                    enemyName: gameState.enemy.name,
+                    enemyImage: gameState.enemy.image
+                });
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE INVENTÁRIO E ITENS
+        // =============================================
+
+        function equipItem(item) {
+            if (item.slot === 'weapon') {
+                const newProtection = gameState.player.protection + item.protection;
+                if (newProtection > gameState.player.maxProtection) {
+                    addBattleMessage(`Não é possível equipar ${item.name}! Proteção máxima atingida.`);
+                    return false;
+                }
+
+                if (gameState.equipped.weapon) {
+                    gameState.inventory.push(gameState.equipped.weapon);
+                    gameState.player.protection -= gameState.equipped.weapon.protection;
+                }
+                gameState.equipped.weapon = item;
+                gameState.player.protection += item.protection;
+                addBattleMessage(`Você equipou ${item.name}! Proteção aumentada em ${item.protection}.`);
+                return true;
+
+            } else if (item.slot === 'armor') {
+                const newProtection = gameState.player.protection + item.protection;
+                if (newProtection > gameState.player.maxProtection) {
+                    addBattleMessage(`Não é possível equipar ${item.name}! Proteção máxima atingida.`);
+                    return false;
+                }
+
+                if (gameState.equipped.armor) {
+                    gameState.inventory.push(gameState.equipped.armor);
+                    gameState.player.protection -= gameState.equipped.armor.protection;
+                }
+                gameState.equipped.armor = item;
+                gameState.player.protection += item.protection;
+                addBattleMessage(`Você equipou ${item.name}! Proteção aumentada em ${item.protection}.`);
+                return true;
+            }
+            return false;
+        }
+
+        function useItem(index) {
+            const item = gameState.inventory[index];
+            if (!item) return;
+
+            if (item.type === 'consumable') {
+                if (item.effect === 'heal') {
+                    const healAmount = Math.min(item.value, gameState.player.maxHealth - gameState.player.health);
+                    gameState.player.health += healAmount;
+                    addBattleMessage(`Você usou ${item.name} e recuperou ${healAmount} de HP!`);
+                    playerAvatar.classList.add('heal-animation');
+                    setTimeout(() => playerAvatar.classList.remove('heal-animation'), 500);
+                    gameState.inventory.splice(index, 1);
+                    updateGameDisplay();
+                    return;
+                } else if (item.effect === 'fullheal') {
+                    gameState.player.health = gameState.player.maxHealth;
+                    addBattleMessage(`Você usou ${item.name} e recuperou toda a vida!`);
+                    gameState.inventory.splice(index, 1);
+                    updateGameDisplay();
+                    return;
+                }
+            } else if (item.type === 'equipment') {
+                if (equipItem(item)) {
+                    gameState.inventory.splice(index, 1);
+                }
+            }
+
+            updateGameDisplay();
+        }
+
+        function updateInventoryDisplay() {
+            inventoryItems.innerHTML = '';
+
+            gameState.inventory.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'inventory-item';
+                itemElement.innerHTML = `
+            <div>${item.name}</div>
+            <div style="font-size: 0.9rem; color: #ccc;">${item.description}</div>
+        `;
+                itemElement.addEventListener('click', () => useItem(index));
+                inventoryItems.appendChild(itemElement);
+            });
+
+            weaponSlot.textContent = gameState.equipped.weapon ? gameState.equipped.weapon.name : 'Nenhuma';
+            armorSlot.textContent = gameState.equipped.armor ? gameState.equipped.armor.name : 'Nenhuma';
+        }
+
+        // =============================================
+        // SISTEMA DE LOJA
+        // =============================================
+
+        function buyItem(itemId, price) {
+            if (gameState.player.gold < price) {
+                showShopMessage('Você não tem ouros suficientes para comprar este item!');
+                return;
+            }
+
+            const item = items[itemId];
+            if (!item) {
+                showShopMessage('Este item não está disponível!');
+                return;
+            }
+
+            gameState.player.gold -= price;
+            gameState.inventory.push({ ...item });
+            updateGameDisplay();
+            showShopMessage(`Você comprou ${item.name} por ${price} ouros!`);
+        }
+
+        function showShopMessage(message) {
+            if (shopDialogue) {
+                shopDialogue.textContent = message;
+                setTimeout(() => updateShopDialogue(), 3000);
+            }
+        }
+
+        function updateShopDialogue() {
+            const playerGold = gameState.player.gold;
+            if (shopDialogue) {
+                if (playerGold < 10) {
+                    shopDialogue.textContent = "Hmm... seu bolso parece vazio. Volte quando tiver mais ouro.";
+                } else if (playerGold < 30) {
+                    shopDialogue.textContent = "Vejo que está começando. Talvez uma poção simples seja útil?";
+                } else if (playerGold < 100) {
+                    shopDialogue.textContent = "Bom ver que suas aventuras estão rendendo frutos! O que lhe agrada?";
+                } else {
+                    shopDialogue.textContent = "Um cliente abastado! Tenho os melhores equipamentos para você!";
+                }
+            }
+        }
+
+        function initializeShopEvents() {
+            const shopItemsElements = document.querySelectorAll('.shop-item');
+            shopItemsElements.forEach(item => {
+                item.addEventListener('click', () => {
+                    const itemId = item.dataset.item;
+                    const price = parseInt(item.dataset.price);
+
+                    if (!itemId) {
+                        showShopMessage('Erro: Item não configurado corretamente!');
+                        return;
+                    }
+
+                    if (!items[itemId]) {
+                        showShopMessage('Este item não está disponível no momento!');
+                        return;
+                    }
+
+                    buyItem(itemId, price);
+                });
+            });
+        }
+
+        // =============================================
+        // ATUALIZAR DISPLAY DO JOGO
+        // =============================================
+
+        function updateGameDisplay() {
+            // Atualizações básicas
+            playerNameDisplay.textContent = `Nome: ${gameState.player.name}`;
+            playerClanDisplay.textContent = `Clã: ${gameState.player.clan}`;
+            playerLevelDisplay.textContent = `Nível: ${gameState.player.level}`;
+            goldDisplay.textContent = `Ouro: ${gameState.player.gold}`;
+            battlesWonDisplay.textContent = `Batalhas Vencidas: ${gameState.player.battlesWon}`;
+            playerRankDisplay.textContent = `Patente: ${gameState.player.rank}`;
+
+            updateCityDisplay();
+            updateBattleBackground();
+
+            // Atualizar brilho da saúde
+            const playerHealthPercent = (gameState.player.health / gameState.player.maxHealth) * 100;
+            const enemyHealthPercent = gameState.enemy ? (gameState.enemy.health / gameState.enemy.maxHealth) * 100 : 0;
+
+            updateHealthGlow('player', playerHealthPercent);
+            updateHealthGlow('enemy', enemyHealthPercent);
+
+            // Barras de status do jogador
+            const healthPercent = (gameState.player.health / gameState.player.maxHealth) * 100;
+            playerHealthIndicator.style.width = `${healthPercent}%`;
+            playerHealthText.textContent = `${gameState.player.health}/${gameState.player.maxHealth}`;
+
+            const victoriesPercent = (gameState.player.victories / gameState.player.victoriesNeeded) * 100;
+            playerExpIndicator.style.width = `${victoriesPercent}%`;
+            playerExpText.textContent = `Vitórias: ${gameState.player.victories}/${gameState.player.victoriesNeeded}`;
+
+            const protectionPercent = (gameState.player.protection / gameState.player.maxProtection) * 100;
+            playerProtectionIndicator.style.width = `${protectionPercent}%`;
+            playerProtectionText.textContent = `Proteção: ${Math.round(gameState.player.protection)}/${gameState.player.maxProtection}`;
+
+            // Informações do jogador na batalha
+            playerNameBattle.textContent = gameState.player.name;
+            playerStats.innerHTML = `<div class="stat-line">
+        <span class="stat-value">⚔️ ATQ: ${gameState.player.attack}</span>
+        <span class="stat-value">🛡️ DEF: ${gameState.player.defense}</span>
+    </div>`;
+
+            // Informações do inimigo
+            if (gameState.enemy) {
+                enemyName.textContent = gameState.enemy.name;
+                enemyStats.innerHTML = `<div class="stat-line">
+            <span class="stat-value">⚔️ ATQ: ${gameState.enemy.attack}</span>
+            <span class="stat-value">🛡️ DEF: ${gameState.enemy.defense}</span>
+        </div>`;
+
+                const enemyHealthPercent = (gameState.enemy.health / gameState.enemy.maxHealth) * 100;
+                enemyHealthIndicator.style.width = `${enemyHealthPercent}%`;
+                enemyHealthText.textContent = `${gameState.enemy.health}/${gameState.enemy.maxHealth}`;
+
+                const enemyProtectionPercent = (gameState.enemy.protection / gameState.enemy.maxProtection) * 100;
+                enemyProtectionIndicator.style.width = `${enemyProtectionPercent}%`;
+                enemyProtectionText.textContent = `Proteção: ${Math.round(gameState.enemy.protection)}/${gameState.enemy.maxProtection}`;
+            }
+
+            // Missão atual
+            currentMission.textContent = gameState.missions.current.description;
+            const missionPercent = (gameState.missions.current.progress / gameState.missions.current.target) * 100;
+            missionProgressBar.style.width = `${missionPercent}%`;
+            missionProgressText.textContent = `Progresso: ${gameState.missions.current.progress}/${gameState.missions.current.target}`;
+
+            // Inventário e loja
+            updateInventoryDisplay();
+            shopPlayerGold.textContent = `Ouros: ${gameState.player.gold}`;
+        }
+
+        // =============================================
+        // SISTEMA DE SALVAR E CARREGAR
+        // =============================================
+
+        function saveGame() {
+            localStorage.setItem('battleNattSave', JSON.stringify(gameState));
+            saveNotification.style.display = 'block';
+            setTimeout(() => saveNotification.style.display = 'none', 3000);
+        }
+
+        function loadGame() {
+            const savedGame = localStorage.getItem('battleNattSave');
+            if (savedGame) {
+                gameState = JSON.parse(savedGame);
+                updateGameDisplay();
+                showScreen(gameScreen);
+                enhancedStartBattle();
+            } else {
+                alert('Nenhum jogo salvo encontrado!');
+            }
+        }
+
+        function resetGameState() {
+            return {
+                player: {
+                    name: gameState.player.name,
+                    clan: gameState.player.clan,
+                    gender: gameState.player.gender,
+                    level: 1,
+                    victories: 0,
+                    victoriesNeeded: 3,
+                    health: 100,
+                    maxHealth: 100,
+                    attack: 10,
+                    defense: 5,
+                    protection: 0,
+                    maxProtection: 100,
+                    gold: 0,
+                    battlesWon: 0,
+                    rank: 'Recruta',
+                    rankProgress: 0
+                },
+                enemy: null,
+                inventory: [],
+                equipped: {
+                    weapon: null,
+                    armor: null
+                },
+                missions: {
+                    current: {
+                        type: 'battles',
+                        target: 2,
+                        progress: 0,
+                        description: 'Vença 2 batalhas'
+                    },
+                    completed: 0
+                },
+                battleLog: [],
+                lastCity: '',
+                isPlayerTurn: true
+            };
+        }
+
+        // =============================================
+        // SISTEMA DO LIVRO
+        // =============================================
+
+        function openBook() {
+            const bookContent = document.getElementById('book-content');
+            let contentHTML = '';
+
+            const bookData = {
+                title: "O Livro de Eldoria",
+                chapters: [
+                    {
+                        title: "Capítulo 1: A Origem",
+                        content: `<p>Há milênios, quando o mundo ainda era jovem e as estrelas cantavam a canção da criação, os deuses forjaram Eldoria como um refúgio sagrado para todas as raças...</p>`
+                    },
+                    {
+                        title: "Capítulo 2: A Grande Guerra",
+                        content: `<p>A disputa filosófica entre os Anciões rapidamente escalou para um conflito cósmico que abalou os próprios alicerces de Eldoria...</p>`
+                    }
+                ]
+            };
+
+            bookData.chapters.forEach(chapter => {
+                contentHTML += `
+            <div class="chapter-title">${chapter.title}</div>
+            <div class="chapter-content">${chapter.content}</div>
+        `;
+            });
+
+            bookContent.innerHTML = contentHTML;
+            bookContainer.style.display = 'flex';
+
+            setTimeout(() => {
+                bookContainer.querySelector('.book').style.transform = 'scale(1)';
+                bookContainer.querySelector('.book').style.opacity = '1';
+            }, 10);
+        }
+
+        function closeBook() {
+            bookContainer.querySelector('.book').style.transform = 'scale(0.8)';
+            bookContainer.querySelector('.book').style.opacity = '0';
+            setTimeout(() => bookContainer.style.display = 'none', 300);
+        }
+
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+
+        enterGameBtn.addEventListener('click', () => showScreen(menuScreen));
+        loadGameBtn.addEventListener('click', loadGame);
+        startBtn.addEventListener('click', () => showScreen(characterScreen));
+        creditsBtn.addEventListener('click', () => showScreen(creditsScreen));
+        exitBtn.addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja sair do jogo?')) window.close();
+        });
+        backFromCreditsBtn.addEventListener('click', () => showScreen(menuScreen));
+
+        clanOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                clanOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        confirmCharacterBtn.addEventListener('click', () => {
+            const name = playerNameInput.value.trim();
+            const selectedOption = document.querySelector('.radio-option.selected');
+
+            if (!name) {
+                alert('Por favor, digite seu nome!');
+                return;
+            }
+
+            if (!selectedOption) {
+                alert('Por favor, selecione um clã!');
+                return;
+            }
+
+            gameState.player.name = name;
+            gameState.player.clan = selectedOption.dataset.clan;
+            gameState.player.gender = selectedOption.dataset.gender;
+
+            if (gameState.player.clan === 'Templários') {
+                playerAvatar.style.backgroundImage = gameState.player.gender === 'male' ?
+                    "url('https://i.pinimg.com/736x/76/91/a2/7691a2199e8479a7df11b62ba8abaab6.jpg')" :
+                    "url('https://i.pinimg.com/736x/27/2b/2e/272b2e4d537db61777fc3bbb33f02e44.jpg')";
+            } else if (gameState.player.clan === 'Esparta') {
+                playerAvatar.style.backgroundImage = gameState.player.gender === 'male' ?
+                    "url('https://i.pinimg.com/736x/d7/f7/9a/d7f79a14357ebefe54c46a0c2692d954.jpg)" :
+                    "url('https://i.pinimg.com/736x/f7/0d/c0/f70dc038ea6aa188539aabb550250060.jpg')";
+            } else if (gameState.player.clan === 'Viking') {
+                playerAvatar.style.backgroundImage = gameState.player.gender === 'male' ?
+                    "url('https://i.pinimg.com/736x/34/23/a8/3423a8e0a841461a14b10ba745d0676a.jpg')" :
+                    "url('https://i.pinimg.com/736x/17/74/3e/17743e15d343e91de2d7f5af805b8d4c.jpg')";
+            }
+
+            dialogSystem.startDialog('introduction', {
+                playerName: name,
+                playerClan: gameState.player.clan
+            });
+
+            dialogSystem.onDialogEnd = () => {
+                showScreen(gameScreen);
+                enhancedStartBattle();
+            };
+        });
+
+        backFromCharacterBtn.addEventListener('click', () => showScreen(menuScreen));
+
+        // Event listeners para batalha - USANDO AS FUNÇÕES ATUALIZADAS
+        attackBtn.addEventListener('click', enhancedAttack);
+        specialBtn.addEventListener('click', enhancedSpecial);
+        healBtn.addEventListener('click', enhancedHeal);
+        shopBtn.addEventListener('click', () => {
+            dialogSystem.startDialog('shop', { playerName: gameState.player.name });
+            dialogSystem.onDialogEnd = () => {
+                showScreen(shopScreen);
+                initializeShopEvents();
+                updateShopDialogue();
+            };
+        });
+        runBtn.addEventListener('click', runAway);
+
+        saveGameBtn.addEventListener('click', saveGame);
+        quitGameBtn.addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja sair do jogo?')) showScreen(menuScreen);
+        });
+        backFromShopBtn.addEventListener('click', () => showScreen(gameScreen));
+        backFromInventoryBtn.addEventListener('click', () => showScreen(gameScreen));
+
+        restartBtn.addEventListener('click', () => {
+            gameState = resetGameState();
+            updateGameDisplay();
+            showScreen(gameScreen);
+            enhancedStartBattle();
+        });
+
+        menuFromGameoverBtn.addEventListener('click', () => showScreen(menuScreen));
+
+        restartFromFleeBtn.addEventListener('click', () => {
+            gameState = resetGameState();
+            updateGameDisplay();
+            showScreen(gameScreen);
+            enhancedStartBattle();
+        });
+
+        menuFromFleeBtn.addEventListener('click', () => showScreen(menuScreen));
+        continueBtn.addEventListener('click', () => showScreen(gameScreen));
+        menuFromVictoryBtn.addEventListener('click', () => showScreen(menuScreen));
+        openBookBtn.addEventListener('click', openBook);
+        closeBookBtn.addEventListener('click', closeBook);
+        closeCoronationBtn.addEventListener('click', () => coronationContainer.style.display = 'none');
+
+        bookContainer.addEventListener('click', function (e) {
+            if (e.target === bookContainer) closeBook();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && bookContainer.style.display === 'flex') closeBook();
+        });
+
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        updateGameDisplay();
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(function (registration) {
+                        console.log('ServiceWorker registrado com sucesso: ', registration.scope);
+                    })
+                    .catch(function (error) {
+                        console.log('Falha ao registrar ServiceWorker: ', error);
+                    });
+            });
+        }
+
+        // PWA Installation
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installButton = document.createElement('button');
+            installButton.textContent = 'Instalar App';
+            installButton.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #F2B604;
+        color: #1a0f07;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        z-index: 1000;
+    `;
+            installButton.addEventListener('click', () => {
+                installButton.style.display = 'none';
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    deferredPrompt = null;
+                });
+            });
+            document.body.appendChild(installButton);
+        });
+    </script>
+</body>
+
+</html>

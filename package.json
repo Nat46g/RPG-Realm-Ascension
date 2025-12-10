@@ -1,0 +1,23 @@
+{
+  "name": "rpg-battle-natt-pwa",
+  "version": "1.0.0",
+  "description": "RPG Battle Natt - PWA Game",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'No build process needed'",
+    "serve": "python -m http.server 8000"
+  },
+  "keywords": [
+    "pwa",
+    "rpg",
+    "game",
+    "battle",
+    "html5"
+  ],
+  "author": "Natanael Lucas",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/natanael-lucas/battle-natt-pwa"
+  }
+}
